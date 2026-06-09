@@ -37,6 +37,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/dashboard/wallet/withdraw/store', [DashboardController::class, 'withdraw_wallet_store'])
         ->name('dashboard.wallet.withdraw.store');
 
+        
+
     });
 
     Route::middleware('can:topup wallet')->group(function (){
@@ -46,6 +48,10 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/dashboard/wallet/topup/store', [DashboardController::class, 'topup_wallet_store'])
         ->name('dashboard.wallet.topup.store');
+
+        // Kiriman balik sukses dari midtrans frontend
+        Route::get('/dashboard/wallet/topup/success/{id}', [DashboardController::class, 'topup_wallet_success'])
+        ->name('dashboard.wallet.topup.success');
 
     });
 

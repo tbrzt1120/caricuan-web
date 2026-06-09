@@ -26,14 +26,18 @@
 
                 <h3 class="text-indigo-950 text-xl font-bold">You've applied to this job</h3>
 
-                <div class="item-card flex flex-row gap-y-10 justify-between md:items-center">
-                    <div class="flex flex-row items-center gap-x-3">
+                <div class="item-card flex flex-col md:flex-row justify-between items-center gap-6">
+                    <div class="flex items-center gap-4 flex-1">
                         <img src="{{Storage::url($project->thumbnail)}}" alt="" class="rounded-2xl object-cover w-[120px] h-[90px]">
                         <div class="flex flex-col">
                             <h3 class="text-indigo-950 text-xl font-bold">{{$project->name}}</h3>
                             <p class="text-slate-500 text-sm">{{$project->category->name}}</p>
                         </div>
                     </div>
+                    <!-- <a href="{{route('front.details', $project->slug)}}"
+                    class="inline-flex items-center justify-center px-5 py-3 bg-indigo-700 hover:bg-indigo-800 text-white font-semibold rounded-xl transition">
+                        View Details
+                    </a> -->
                     <a href="{{route('front.details', $project->slug)}}" class="font-bold py-4 px-6 bg-indigo-700 text-white rounded-full">
                         View Details
                     </a>

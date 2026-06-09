@@ -24,6 +24,7 @@ class StoreWithdrawWalletRequest extends FormRequest
     {
         return [
             //
+            'amount'                => ['required', 'numeric', 'min:10000'],
             'bank_name'             => ['required', 'string', 'max:255'],
             'bank_account_name'     => ['required', 'string', 'max:255'],
             'bank_account_number'   => ['required', 'string', 'max:255'],

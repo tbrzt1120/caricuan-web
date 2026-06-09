@@ -24,7 +24,7 @@ class StoreTopupWalletRequest extends FormRequest
     {
         return [
             //
-            'proof' => ['required', 'image', 'mimes:png,jpg,jpeg'],
+            // 'proof' => ['required', 'image', 'mimes:png,jpg,jpeg'],
             'amount' => ['required', 'integer']
         ];
     }

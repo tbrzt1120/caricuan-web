@@ -15,31 +15,55 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-10 flex flex-col gap-y-5">
 
                 @forelse ($projects as $project)
-                    <div class="item-card flex flex-col md:flex-row gap-y-10 justify-between md:items-center">
-                        <div class="flex flex-row items-center gap-x-3">
-                            <img src="{{Storage::url($project->thumbnail)}}" alt="" class="rounded-2xl object-cover w-[120px] h-[90px]">
-                            <div class="flex flex-col">
-                                <h3 class="text-indigo-950 text-xl font-bold">{{ $project->name }}</h3>
-                                <p class="text-slate-500 text-sm">{{ $project->category->name }}</p>
+                    <div class="item-card grid grid-cols-12 items-center gap-4 py-5 border-b border-slate-200">
+
+                        <!-- Project -->
+                        <div class="col-span-5 flex items-center gap-4">
+                            <img src="{{ Storage::url($project->thumbnail) }}"
+                                class="w-[120px] h-[90px] rounded-2xl object-cover">
+
+                            <div>
+                                <h3 class="font-bold text-lg">
+                                    {{ $project->name }}
+                                </h3>
+
+                                <p class="text-sm text-gray-500">
+                                    {{ $project->category->name }}
+                                </p>
                             </div>
                         </div>
-                        <div class="hidden md:flex flex-col">
-                            <p class="text-slate-500 text-sm">Budget</p>
-                            <h3 class="text-indigo-950 text-xl font-bold">Rp {{ number_format($project->budget, 0, ',', '.') }}</h3>
+
+                        <!-- Budget -->
+                        <div class="col-span-2">
+                            <p class="text-sm text-gray-500">Budget</p>
+                            <h3 class="font-semibold">
+                                Rp {{ number_format($project->budget, 0, ',', '.') }}
+                            </h3>
                         </div>
-                        <div class="hidden md:flex flex-col">
-                            <p class="text-slate-500 text-sm">Applicants</p>
-                            <h3 class="text-indigo-950 text-xl font-bold">{{ $project->applicants->count() }}</h3>
+
+                        <!-- Applicants -->
+                        <div class="col-span-1 text-center">
+                            <h3 class="font-bold text-xl">
+                                {{ $project->applicants->count() }}
+                            </h3>
                         </div>
-                        <div class="hidden md:flex flex-col">
-                            <p class="text-slate-500 text-sm">Client</p>
-                            <h3 class="text-indigo-950 text-xl font-bold">{{ $project->owner->name }}</h3>
+
+                        <!-- Client -->
+                        <div class="col-span-2">
+                            <p class="text-sm text-gray-500">Client</p>
+                            <h3 class="font-semibold truncate">
+                                {{ $project->owner->name }}
+                            </h3>
                         </div>
-                        <div class="hidden md:flex flex-row items-center gap-x-3">
-                            <a href="{{route('admin.projects.show', $project)}}" class="font-bold py-4 px-6 bg-indigo-700 text-white rounded-full">
+
+                        <!-- Action -->
+                        <div class="col-span-2 flex justify-end">
+                            <a href="{{ route('admin.projects.show', $project) }}"
+                            class="px-5 py-3 bg-indigo-700 text-white rounded-full font-bold">
                                 Manage
                             </a>
                         </div>
+
                     </div>
                 @empty
                    <p>
