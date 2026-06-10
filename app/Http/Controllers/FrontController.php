@@ -69,6 +69,7 @@ class FrontController extends Controller
         DB::transaction(function() use($request, $user, $project){
             $validated = $request->validated();
 
+            
             $validated['freelancer_id'] = $user->id;
             $validated['project_id']    = $project->id;
             $validated['status']        = 'Waiting';

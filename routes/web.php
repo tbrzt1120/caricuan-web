@@ -25,6 +25,15 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    // KUNCI UTAMA: Tambahkan route baru ini untuk menampilkan halaman paket Connects
+    Route::get('/wallet/topup-connect', [DashboardController::class, 'topup_connect'])->name('topup_connect');
+
+    Route::post('/dashboard/wallet/topup/store', [DashboardController::class, 'topup_wallet_store'])
+    ->name('dashboard.wallet.topup.store');
+
+    // Kiriman balik sukses dari midtrans frontend
+    Route::get('/dashboard/wallet/topup/success/{id}', [DashboardController::class, 'topup_wallet_success'])
+    ->name('dashboard.wallet.topup.success');
 
     Route::middleware('can:withdraw wallet')->group(function (){
 
@@ -37,21 +46,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/dashboard/wallet/withdraw/store', [DashboardController::class, 'withdraw_wallet_store'])
         ->name('dashboard.wallet.withdraw.store');
 
-        
-
     });
 
     Route::middleware('can:topup wallet')->group(function (){
 
         Route::get('/dashboard/wallet/topup', [DashboardController::class, 'topup_wallet'])
         ->name('dashboard.wallet.topup');
-
-        Route::post('/dashboard/wallet/topup/store', [DashboardController::class, 'topup_wallet_store'])
-        ->name('dashboard.wallet.topup.store');
-
-        // Kiriman balik sukses dari midtrans frontend
-        Route::get('/dashboard/wallet/topup/success/{id}', [DashboardController::class, 'topup_wallet_success'])
-        ->name('dashboard.wallet.topup.success');
 
     });
 

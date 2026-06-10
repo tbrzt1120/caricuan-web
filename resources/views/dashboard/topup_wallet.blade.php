@@ -34,6 +34,9 @@
                 
                 <form id="topup-form">
                     @csrf
+
+                    <input type="hidden" name="topup_type" value="Topup">
+
                     <div>
                         <x-input-label for="amount" :value="__('Nominal Amount')" />
                         <x-text-input id="amount" class="block mt-1 w-full" type="number" name="amount" :value="old('amount')" required autofocus />

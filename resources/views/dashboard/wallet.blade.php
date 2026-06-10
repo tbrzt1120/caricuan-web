@@ -71,9 +71,19 @@
                         <p class="text-xs text-slate-400 uppercase tracking-wide">
                             Type
                         </p>
+                        @if ($transaction->type === 'Topup')
                         <h3 class="text-indigo-950 font-semibold">
-                            {{ ucfirst($transaction->type) }}
+                            Topup Wallet
                         </h3>
+                        @elseif ($transaction->type === 'Topup_Connect')
+                        <h3 class="text-indigo-950 font-semibold">
+                            Topup Connect
+                        </h3>
+                        @else
+                        <h3 class="text-indigo-950 font-semibold">
+                            {{ $transaction->type }}
+                        </h3>
+                        @endif
                     </div>
 
                     <!-- Status -->

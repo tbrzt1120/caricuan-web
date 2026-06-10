@@ -124,11 +124,15 @@ class DashboardController extends Controller
         return view('dashboard.topup_wallet');
     }
 
-    public function topup_wallet_store(StoreTopupWalletRequest $request){
-        $user = Auth::user();
+    // Tambahkan fungsi baru ini
+    public function topup_connect(){
+        return view('dashboard.topup_connect'); 
+        // Pastikan nama file bladenya sesuai, misal: resources/views/dashboard/topup_connect.blade.php
+    }
 
+    public function topup_wallet_store(StoreTopupWalletRequest $request){
         // DB::transaction(function() use ($request, $user){
-        //     $validated = $request->validated();
+        //     $validated = $request->validated();`
 
         //     if($request->hasFile('proof')){
         //         $proofPath = $request->file('proof')->store('proofs', 'public');
@@ -144,38 +148,100 @@ class DashboardController extends Controller
 
         // return redirect()->route('dashboard.wallet');
 
-        try {
-            $newTopupWallet = DB::transaction(function() use ($request, $user){
-                $validated = $request->validated();
+        $user = Auth::user();
+        $amount = (int) $request->amount;
+        $topupType = $request->input('topup_type', 'Topup');
 
-                $validated['amount'] = $request->amount;
-                $validated['type'] = 'Topup';
+        // ==========================================
+        // JALUR 1: JIKA USER MEMBELI PAKET CONNECTS (POTONG SALDO INTERNAL)
+        // ==========================================
+        // REVISI: Menghapus kondisi "&& $amount < 20000" agar paket Anda (20k, 50k, 100k) bisa masuk ke sini
+        if ($topupType === 'Topup_Connect') {
+            
+            // Validasi kecukupan saldo internal
+            if (!$user->wallet || $user->wallet->balance < $amount) {
+                return response()->json([
+                    'error' => 'Saldo Wallet Anda tidak mencukupi untuk membeli paket Connects ini. Silakan isi saldo terlebih dahulu.'
+                ], 422);
+            }
+
+            try {
+                DB::transaction(function() use ($amount, $topupType, $user){
+                    // A. Kurangi saldo wallet internal user
+                    $user->wallet->decrement('balance', $amount);
+
+                    // B. Konversi nominal rupiah menjadi koin Connects
+                    if ($amount == 20000) {
+                        $connectsEarned = 10;
+                    } elseif ($amount == 50000) {
+                        $connectsEarned = 30;
+                    } elseif ($amount == 100000) {
+                        $connectsEarned = 70;
+                    } else {
+                        $connectsEarned = ($amount / 10000) * 5; 
+                    }
+
+                    // C. Tambahkan koin Connects ke user
+                    $user->increment('connect', $connectsEarned);
+
+                    // D. Catat history langsung sukses (is_paid = true)
+                    WalletTransaction::create([
+                        'user_id' => $user->id,
+                        'amount'  => $amount,
+                        'type'    => $topupType,
+                        'is_paid' => true,
+                    ]);
+                });
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Pembelian paket Connects menggunakan saldo wallet berhasil!'
+                ]);
+
+            } catch (\Exception $e) {
+                return response()->json([
+                    'error' => 'Gagal memproses pembelian: ' . $e->getMessage()
+                ], 500);
+            }
+        }
+
+        // ==========================================
+        // JALUR 2: JIKA CLIENT ISI SALDO RUPIAH (LEWAT MIDTRANS)
+        // ==========================================
+        
+        // REVISI: Inisialisasi awal aman untuk mencegah crash 'Undefined variable' di blok catch
+        $newTopupWallet = null; 
+
+        try {
+            $newTopupWallet = DB::transaction(function() use ($request, $amount, $topupType, $user){
+                $validated = $request->validated();
+                $validated['amount'] = $amount;
+                $validated['type'] = $topupType;
                 $validated['is_paid'] = false;
                 $validated['user_id'] = $user->id;
-
+                
                 return WalletTransaction::create($validated);
             });
 
-            // 2. Ambil token dari MidtransService
+            // Ambil token dari MidtransService
             $snapToken = $this->midtransService->getSnapToken($newTopupWallet, $user);
             
-            // 3. KEMBALIKAN DALAM BENTUK JSON (Bukan view)
             return response()->json([
                 'snap_token'     => $snapToken,
                 'transaction_id' => $newTopupWallet->id
             ]);
 
         } catch (\Exception $e) {
-            // PENCEGAHAN: Hanya delete jika $newTopupWallet berhasil dibuat sebelumnya
+            // Amankan penghapusan record jika transaksi sempat masuk DB namun Midtrans gagal merespon
             if ($newTopupWallet) {
                 $newTopupWallet->delete();
             }
 
-            // Kembalikan error asli agar mempermudah debugging jika API Midtrans menolak
             return response()->json([
                 'error' => 'Gagal terhubung ke Midtrans: ' . $e->getMessage()
             ], 500);
         }
+
     }
 
     public function topup_wallet_success(Request $request, $id)
@@ -183,15 +249,14 @@ class DashboardController extends Controller
         $transaction = WalletTransaction::findOrFail($id);
         $user = Auth::user();
 
-        // Validasi keamanan dasar: pastikan transaksi milik user yang login & belum dibayar
+        // Jalur ini sekarang murni hanya untuk menangani klaim sukses top-up saldo Rupiah via Midtrans
         if ($transaction->user_id === $user->id && !$transaction->is_paid) {
             DB::transaction(function () use ($transaction, $user) {
-                // Update transaksi di database menjadi sukses
                 $transaction->update([
                     'is_paid' => true
                 ]);
-
-                // Langsung tambahkan nominal ke saldo dompet (Auto-Approve)
+                
+                // Tambahkan nominal rupiah ke saldo dompet biasa
                 $user->wallet->increment('balance', $transaction->amount);
             });
         }
